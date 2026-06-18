@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LifeOS 2.0 | Ultimate Planner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #0a0c14;
+            --bg-secondary: #12162a;
+            --bg-card: #1a1f35;
+            --text-primary: #f0f3fa;
+            --text-secondary: #a9b3d1;
+            --text-muted: #6b7a9f;
+            --accent: #8b5cf6;
+            --accent-light: #a78bfa;
+            --accent-glow: rgba(139, 92, 246, 0.2);
+            --green: #34d399;
+            --orange: #fbbf24;
+            --red: #f87171;
+            --border-glass: rgba(255,255,255,0.05);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.25s ease;
+        }
+        body {
+            font-family: 'Inter', 'Noto Sans Bengali', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+
+        .sidebar {
+            width: 270px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-glass);
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+        .sidebar-brand { display: flex; align-items: center; gap: 12px; padding-bottom: 28px; border-bottom: 1px solid var(--border-glass); margin-bottom: 20px; }
+        .sidebar-brand i { font-size: 28px; color: var(--accent); background: var(--accent-glow); padding: 10px; border-radius: 12px; }
+        .sidebar-brand h1 { font-size: 22px; font-weight: 800; background: linear-gradient(135deg, #fff, var(--accent-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .sidebar-brand span { font-size: 11px; color: var(--text-muted); -webkit-text-fill-color: var(--text-muted); }
+
+        .nav-items { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+        .nav-item {
+            display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+            border-radius: var(--radius-sm); color: var(--text-secondary); font-weight: 500;
+            font-size: 14px; cursor: pointer; transition: var(--transition);
+            border: none; background: transparent; width: 100%; text-align: left;
+        }
+        .nav-item i { width: 22px; font-size: 16px; }
+        .nav-item:hover { background: var(--bg-card); color: #fff; }
+        .nav-item.active { background: var(--accent); color: #fff; box-shadow: 0 4px 14px var(--accent-glow); }
+
+        .main-content { flex: 1; padding: 24px 30px 60px; max-height: 100vh; overflow-y: auto; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+        .page-header h2 { font-size: 26px; font-weight: 700; }
+        .date-badge { background: var(--bg-card); padding: 8px 18px; border-radius: 30px; font-size: 13px; color: var(--text-secondary); border: 1px solid var(--border-glass); }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+        .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; }
+        .card { background: var(--bg-card); border-radius: var(--radius); padding: 20px; border: 1px solid var(--border-glass); transition: var(--transition); }
+        .card:hover { border-color: var(--accent-glow); }
+        .card-title { font-size: 15px; font-weight: 600; color: var(--text-secondary); margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+        .card-title i { color: var(--accent); }
+
+        .timeline-item {
+            display: flex; align-items: flex-start; gap: 14px; padding: 10px 0;
+            border-bottom: 1px solid var(--border-glass);
+        }
+        .timeline-time { min-width: 70px; font-weight: 600; color: var(--accent-light); font-size: 13px; }
+        .timeline-text { flex: 1; font-size: 14px; }
+        .timeline-check { margin-left: auto; cursor: pointer; font-size: 18px; color: var(--text-muted); }
+        .timeline-check.done { color: var(--green); }
+
+        .theme-card { background: var(--bg-secondary); padding: 14px; border-radius: var(--radius-sm); border-left: 4px solid var(--accent); margin-bottom: 10px; }
+        .theme-card .day { font-weight: 700; color: #fff; }
+        .theme-card .theme-label { color: var(--accent-light); font-size: 13px; }
+        .theme-card .focus-text { font-size: 13px; color: var(--text-secondary); margin-top: 4px; background: rgba(139,92,246,0.1); padding: 4px 10px; border-radius: 12px; display: inline-block; }
+
+        .btn {
+            padding: 10px 20px; border-radius: var(--radius-sm); border: none;
+            font-weight: 600; cursor: pointer; transition: var(--transition);
+            background: var(--accent); color: #fff; font-size: 14px;
+        }
+        .btn:hover { opacity: 0.85; transform: scale(0.97); }
+        .btn-sm { padding: 6px 14px; font-size: 12px; }
+        .btn-green { background: var(--green); }
+        .btn-red { background: var(--red); }
+        .input-group { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+        .input-group input, .input-group select, .input-group textarea {
+            flex: 1; min-width: 120px; padding: 10px 14px; border-radius: var(--radius-sm);
+            border: 1px solid var(--border-glass); background: var(--bg-secondary);
+            color: #fff; font-size: 14px; outline: none;
+        }
+        .input-group input:focus { border-color: var(--accent); }
+
+        .page { display: none; animation: fadeIn 0.25s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+        .stat-box { background: var(--bg-secondary); padding: 12px 16px; border-radius: var(--radius-sm); flex: 1; min-width: 90px; }
+        .stat-box .label { font-size: 12px; color: var(--text-muted); }
+        .stat-box .value { font-size: 20px; font-weight: 700; }
+        .green { color: var(--green); } .red { color: var(--red); } .orange { color: var(--orange); }
+
+        .habit-row { display: flex; align-items: center; justify-content: space-between; background: var(--bg-secondary); padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 6px; }
+        .habit-toggle { width: 44px; height: 24px; background: var(--text-muted); border-radius: 30px; cursor: pointer; position: relative; transition: var(--transition); }
+        .habit-toggle.active { background: var(--green); }
+        .habit-toggle::after { content: ''; position: absolute; width: 18px; height: 18px; background: #fff; border-radius: 50%; top: 3px; left: 3px; transition: var(--transition); }
+        .habit-toggle.active::after { left: 22px; }
+
+        .task-card { background: var(--bg-secondary); padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border-left: 3px solid var(--accent); }
+        .task-card.done { opacity: 0.5; border-left-color: var(--green); text-decoration: line-through; }
+
+        .mood-selector { display: flex; gap: 12px; font-size: 28px; cursor: pointer; }
+        .mood-selector span { opacity: 0.4; transition: var(--transition); }
+        .mood-selector span.active { opacity: 1; transform: scale(1.2); }
+
+        .hamburger { display: none; background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; }
+        .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 90; }
+        .overlay.active { display: block; }
+        .empty-state { color: var(--text-muted); text-align: center; padding: 20px 0; font-size: 14px; }
+        .alarm-item { background: var(--bg-secondary); padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+
+        @media (max-width: 1024px) { .grid-4 { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); width: 280px; position: fixed; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { padding: 16px; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .hamburger { display: block !important; }
+            .page-header h2 { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="overlay" id="overlay"></div>
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><i class="fas fa-crown"></i><div><h1>LifeOS</h1><span>উল্টিমেট প্ল্যানার</span></div></div>
+    <div class="nav-items">
+        <button class="nav-item active" data-page="dashboard"><i class="fas fa-th-large"></i> ড্যাশবোর্ড</button>
+        <button class="nav-item" data-page="daily"><i class="fas fa-clock"></i> ডেইলি রুটিন</button>
+        <button class="nav-item" data-page="weekly"><i class="fas fa-calendar-week"></i> সাপ্তাহিক</button>
+        <button class="nav-item" data-page="monthly"><i class="fas fa-calendar-alt"></i> মাসিক লক্ষ্য</button>
+        <button class="nav-item" data-page="projects"><i class="fas fa-tasks"></i> প্রজেক্টস</button>
+        <button class="nav-item" data-page="clients"><i class="fas fa-user-tie"></i> ক্লায়েন্ট</button>
+        <button class="nav-item" data-page="spice"><i class="fas fa-pepper-hot"></i> মসল্লা</button>
+        <button class="nav-item" data-page="habits"><i class="fas fa-check-double"></i> অভ্যাস</button>
+        <button class="nav-item" data-page="journal"><i class="fas fa-book"></i> জার্নাল</button>
+        <button class="nav-item" data-page="finance"><i class="fas fa-wallet"></i> ফাইন্যান্স</button>
+        <button class="nav-item" data-page="alarms"><i class="fas fa-bell"></i> অ্যালার্ম</button>
+    </div>
+</nav>
+
+<main class="main-content">
+    <div class="page-header">
+        <div style="display:flex;align-items:center;gap:14px;">
+            <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+            <h2 id="pageTitle">ড্যাশবোর্ড</h2>
+        </div>
+        <div class="date-badge" id="currentDate"></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+        <div class="grid-3" style="margin-bottom:20px;">
+            <div class="card"><div class="card-title"><i class="fas fa-pray"></i> নামাজ</div><div id="dashPrayer">0/5</div></div>
+            <div class="card"><div class="card-title"><i class="fas fa-flag"></i> সাপ্তাহিক অগ্রগতি</div><div id="dashGoalProgress">0%</div></div>
+            <div class="card"><div class="card-title"><i class="fas fa-smile"></i> আজকের মুড</div><div id="dashMood">😐</div></div>
+        </div>
+        <div class="grid-2">
+            <div class="card"><div class="card-title"><i class="fas fa-sun"></i> আজকের রুটিন স্ট্যাটাস</div><div id="dashRoutine">Loading...</div></div>
+            <div class="card"><div class="card-title"><i class="fas fa-users"></i> ক্লায়েন্ট</div><div id="dashClients">Loading...</div></div>
+        </div>
+    </div>
+
+    <!-- DAILY ROUTINE -->
+    <div class="page" id="page-daily">
+        <div class="card"><div class="card-title"><i class="fas fa-list-check"></i> প্রতিদিনের ফিক্সড রুটিন (সকাল ৫টা – রাত ১১টা)</div>
+            <div id="dailyTimeline"></div>
+            <div style="margin-top:16px;text-align:center;color:var(--text-secondary);">অগ্রগতি: <span id="dailyProgress">0%</span></div>
+        </div>
+    </div>
+
+    <!-- WEEKLY THEMES + GOALS -->
+    <div class="page" id="page-weekly">
+        <div class="card"><div class="card-title"><i class="fas fa-calendar-week"></i> আপডেটেড সাপ্তাহিক থিম (কুরআন, আইন, ইংরেজি সমন্বিত)</div>
+            <div id="weeklyThemesContainer"></div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+            <div class="card-title"><i class="fas fa-plus-circle"></i> এই সপ্তাহের নির্দিষ্ট লক্ষ্য (Weekly Goals)</div>
+            <div class="input-group">
+                <input type="text" id="weeklyGoalInput" placeholder="যেমন: ৩টি ক্লায়েন্ট ডেলিভারি দিতে হবে">
+                <button class="btn" id="addWeeklyGoalBtn"><i class="fas fa-plus"></i> যোগ</button>
+            </div>
+            <div id="weeklyGoalList" style="margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <!-- MONTHLY GOALS -->
+    <div class="page" id="page-monthly">
+        <div class="card"><div class="card-title"><i class="fas fa-plus-circle"></i> নতুন মাসিক লক্ষ্য যোগ</div>
+            <div class="input-group">
+                <input type="text" id="monthlyGoalInput" placeholder="যেমন: জুনে ৫টি ভিডিও">
+                <select id="monthlyGoalMonth"><option value="June">জুন ২০২৬</option><option value="July">জুলাই ২০২৬</option></select>
+                <button class="btn" id="addMonthlyGoalBtn"><i class="fas fa-plus"></i> যোগ</button>
+            </div>
+        </div>
+        <div class="card" style="margin-top:16px;"><div class="card-title"><i class="fas fa-bullseye"></i> মাসিক টার্গেট লিস্ট</div><div id="monthlyGoalList"></div></div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="page" id="page-projects">
+        <div class="card"><div class="card-title"><i class="fas fa-plus-circle"></i> নতুন প্রজেক্ট টাস্ক</div>
+            <div class="input-group">
+                <input type="text" id="projectTaskInput" placeholder="যেমন: Agency Logo">
+                <select id="projectCategory"><option value="Agency">ক্রিয়েটিভ এজেন্সি</option><option value="Spice">মসল্লা ব্র্যান্ড</option><option value="University">আইন পড়া (LLB)</option><option value="Personal">ব্যক্তিগত</option></select>
+                <button class="btn" id="addProjectTaskBtn"><i class="fas fa-plus"></i> যোগ</button>
+            </div>
+        </div>
+        <div class="card" style="margin-top:16px;"><div class="card-title"><i class="fas fa-list"></i> সব প্রজেক্ট টাস্ক</div><div id="projectTaskList"></div></div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div class="page" id="page-clients">
+        <div class="card"><div class="card-title"><i class="fas fa-user-plus"></i> নতুন ক্লায়েন্ট যোগ</div>
+            <div class="input-group">
+                <input type="text" id="clientName" placeholder="নাম">
+                <input type="text" id="clientProject" placeholder="প্রজেক্ট">
+                <select id="clientStatus"><option value="Active">Active</option><option value="Completed">Completed</option><option value="Lead">Lead</option></select>
+                <button class="btn" id="addClientBtn"><i class="fas fa-plus"></i> যোগ</button>
+            </div>
+        </div>
+        <div class="card" style="margin-top:16px;"><div class="card-title"><i class="fas fa-users"></i> ক্লায়েন্ট লিস্ট</div><div id="clientList"></div></div>
+    </div>
+
+    <!-- SPICE BRAND -->
+    <div class="page" id="page-spice">
+        <div class="grid-2">
+            <div class="card"><div class="card-title"><i class="fas fa-store"></i> নওগাঁ রুম (ফ্যাক্টরি)</div>
+                <div id="spiceStatus"><p style="color:var(--text-secondary);">📦 শেষ ভিডিও শুট: <span id="lastShoot">--</span></p>
+                <p style="color:var(--text-secondary);">📋 প্যাকিং স্ট্যাটাস: <span id="packingStatus">--</span></p>
+                <button class="btn btn-sm" id="updateSpiceBtn"><i class="fas fa-edit"></i> আপডেট দিন</button></div>
+            </div>
+            <div class="card"><div class="card-title"><i class="fas fa-video"></i> ভিডিও কন্টেন্ট আইডিয়া</div>
+                <div class="input-group" style="flex-direction:column;">
+                    <input type="text" id="spiceIdeaInput" placeholder="ভিডিও আইডিয়া লিখুন">
+                    <button class="btn btn-sm" id="addSpiceIdeaBtn"><i class="fas fa-plus"></i> সংরক্ষণ</button>
+                </div>
+                <div id="spiceIdeaList" style="margin-top:10px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HABITS -->
+    <div class="page" id="page-habits">
+        <div class="card"><div class="card-title"><i class="fas fa-check-double"></i> ডেইলি হাবিটস (ন্যূনতম মান)</div>
+            <div class="habit-list" id="habitList"></div>
+            <div style="margin-top:14px;border-top:1px solid var(--border-glass);padding-top:14px;">
+                <div class="card-title"><i class="fas fa-bed"></i> খারাপ অভ্যাস দূর করুন (লম্বা ঘুমানো)</div>
+                <div class="habit-row"><span>সকাল ৫:০০-এ উঠা (Oversleeping ব্রেক)</span><div class="habit-toggle" id="wakeToggle"></div></div>
+                <span style="font-size:12px;color:var(--text-muted);">টানা <span id="wakeStreak">0</span> দিন ধরে ৫টায় উঠেছেন!</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- JOURNAL -->
+    <div class="page" id="page-journal">
+        <div class="card"><div class="card-title"><i class="fas fa-pen"></i> আজকের জার্নাল</div>
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px;">
+                <span style="color:var(--text-secondary);">মুড:</span>
+                <div class="mood-selector" id="moodSelector">
+                    <span data-mood="😊">😊</span><span data-mood="😐">😐</span>
+                    <span data-mood="😔">😔</span><span data-mood="🤯">🤯</span>
+                </div>
+            </div>
+            <textarea id="journalText" style="width:100%;padding:12px;border-radius:var(--radius-sm);background:var(--bg-secondary);border:1px solid var(--border-glass);color:#fff;min-height:100px;" placeholder="আজকের দিন কেমন গেল? কী শিখলেন?"></textarea>
+            <button class="btn" id="saveJournalBtn" style="margin-top:10px;"><i class="fas fa-save"></i> সংরক্ষণ</button>
+        </div>
+        <div class="card" style="margin-top:16px;"><div class="card-title"><i class="fas fa-history"></i> পুরোনো এন্ট্রি</div><div id="journalList"></div></div>
+    </div>
+
+    <!-- FINANCE -->
+    <div class="page" id="page-finance">
+        <div class="card"><div class="card-title"><i class="fas fa-plus-circle"></i> লেনদেন</div>
+            <div class="input-group">
+                <input type="text" id="financeDesc" placeholder="বিবরণ">
+                <input type="number" id="financeAmount" placeholder="টাকা">
+                <select id="financeType"><option value="income">আয়</option><option value="expense">ব্যয়</option></select>
+                <select id="financeCategory"><option value="Agency">Agency</option><option value="Spice">Spice</option><option value="Personal">Personal</option></select>
+                <button class="btn" id="addFinanceBtn"><i class="fas fa-plus"></i> যোগ</button>
+            </div>
+        </div>
+        <div class="grid-2" style="margin-top:16px;">
+            <div class="card"><div class="card-title"><i class="fas fa-chart-pie"></i> সামারি</div><div id="financeSummary"></div></div>
+            <div class="card"><div class="card-title"><i class="fas fa-history"></i> হিস্টোরি</div><div id="financeHistory"></div></div>
+        </div>
+    </div>
+
+    <!-- ALARMS (NEW) -->
+    <div class="page" id="page-alarms">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-bell"></i> ওয়ার্কেবল অ্যালার্ম সিস্টেম</div>
+            <p style="color:var(--text-secondary);font-size:14px;margin-bottom:12px;">🔊 নোটিফিকেশন ও বিপ সাউন্ড কাজ করবে (ব্রাউজার খোলা থাকা অবস্থায়)।</p>
+            <button id="enableAlarmBtn" class="btn btn-green"><i class="fas fa-play"></i> Start Alarm System (পারমিশন দিন)</button>
+            <hr style="border-color:var(--border-glass);margin:16px 0;">
+            <div class="input-group">
+                <input type="time" id="alarmTime" value="05:00">
+                <input type="text" id="alarmLabel" placeholder="মেসেজ (যেমন: ফজরের সময়)">
+                <button class="btn" id="addAlarmBtn"><i class="fas fa-plus"></i> সেট অ্যালার্ম</button>
+            </div>
+            <div id="alarmList" style="margin-top:14px;"></div>
+        </div>
+    </div>
+</main>
+
+<script>
+    // ============================================================
+    //  LIFEOS 2.0 - ULTIMATE PLANNER (Updated with Quran/Law/English + Alarms)
+    // ============================================================
+    const DEFAULT_DATA = {
+        prayers: { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false },
+        dailyRoutine: {
+            wake: false, fajr: false, gym: false, deepWork: false, freelance: false,
+            dhuhr: false, law: false, asr: false, spice: false, maghrib: false,
+            eveningWork: false, isha: false, planNext: false, sleep: false
+        },
+        habits: { gym: false, english: false, law: false, business: false, family: false },
+        weeklyGoals: [],
+        monthlyGoals: [],
+        tasks: [],
+        finances: [],
+        clients: [],
+        journal: [],
+        spice: { lastShoot: '--', packing: 'পেন্ডিং', ideas: [] },
+        wakeStreak: { count: 0, lastDate: null },
+        alarms: [] // { time: "05:00", label: "Fajr", active: true }
+    };
+
+    let appData = { ...DEFAULT_DATA };
+    let alarmInterval = null;
+    let audioCtx = null;
+
+    function getToday() { return new Date().toISOString().split('T')[0]; }
+    function getWeekStart() { const d=new Date(); const day=d.getDay(); const diff=d.getDate()-day+(day===0?-6:1); return new Date(d.setDate(diff)).toISOString().split('T')[0]; }
+
+    function loadData() {
+        const stored = localStorage.getItem('lifeos_ultimate');
+        if (stored) { try { appData = JSON.parse(stored); } catch(e) { appData = { ...DEFAULT_DATA }; } }
+        else {
+            appData.monthlyGoals = [
+                { text: 'ক্রিয়েটিভ এজেন্সির পোর্টফোলিও তৈরি', month: 'June', done: false },
+                { text: 'মসল্লা ব্র্যান্ডের প্রথম ৫টি প্রোমো ভিডিও', month: 'June', done: false },
+                { text: 'LLB-র সংবিধানের ১ম, ২য় ও ৩য় অংশ পড়া', month: 'June', done: false },
+                { text: 'প্রতিদিন ১টি ইংরেজি শব্দ শেখা (৩০টি)', month: 'June', done: false },
+                { text: '২ জন নতুন পেইড ক্লায়েন্ট আনা', month: 'July', done: false },
+                { text: 'মসল্লা ব্র্যান্ডের ফেসবুক পেজ চালু', month: 'July', done: false },
+                { text: 'LLB সিলেবাসের ৫০% পড়া শেষ', month: 'July', done: false }
+            ];
+            appData.alarms = [
+                { time: "05:00", label: "🌅 ফজরের জন্য উঠুন!", active: true },
+                { time: "14:00", label: "📚 আইন পড়ার সময়!", active: true }
+            ];
+            saveData();
+        }
+        if (!appData.spice) appData.spice = { lastShoot: '--', packing: 'পেন্ডিং', ideas: [] };
+        if (!appData.wakeStreak) appData.wakeStreak = { count: 0, lastDate: null };
+        if (!appData.alarms) appData.alarms = [];
+        saveData();
+    }
+    function saveData() { localStorage.setItem('lifeos_ultimate', JSON.stringify(appData)); }
+
+    // --- NAVIGATION ---
+    const pages = document.querySelectorAll('.page');
+    const navItems = document.querySelectorAll('.nav-item');
+    const pageTitle = document.getElementById('pageTitle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const hamburger = document.getElementById('hamburger');
+    function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('active'); }
+    navItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const pageId = item.dataset.page;
+            navItems.forEach(n => n.classList.remove('active'));
+            item.classList.add('active');
+            pages.forEach(p => p.classList.remove('active'));
+            const target = document.getElementById(`page-${pageId}`);
+            if (target) target.classList.add('active');
+            const titles = { dashboard:'📊 ড্যাশবোর্ড', daily:'⏰ ডেইলি রুটিন', weekly:'📅 সাপ্তাহিক',
+                monthly:'🎯 মাসিক লক্ষ্য', projects:'📋 প্রজেক্টস', clients:'🤝 ক্লায়েন্ট',
+                spice:'🌶️ মসল্লা', habits:'✅ অভ্যাস', journal:'📖 জার্নাল', finance:'💰 ফাইন্যান্স', alarms:'🔔 অ্যালার্ম' };
+            pageTitle.textContent = titles[pageId] || pageId;
+            closeSidebar(); renderAll();
+        });
+    });
+    hamburger.addEventListener('click', () => { sidebar.classList.toggle('open'); overlay.classList.toggle('active'); });
+    overlay.addEventListener('click', closeSidebar);
+
+    // --- RENDER ALL ---
+    function renderAll() {
+        renderDashboard(); renderDailyRoutine(); renderWeeklyThemes(); renderWeeklyGoals();
+        renderMonthlyGoals(); renderTasks(); renderClients(); renderSpice(); 
+        renderHabits(); renderJournal(); renderFinance(); renderAlarms();
+    }
+
+    // 1. DASHBOARD
+    function renderDashboard() {
+        const totalPray = Object.values(appData.prayers).filter(v=>v).length;
+        document.getElementById('dashPrayer').innerHTML = `${totalPray}/5`;
+        const weekStart = getWeekStart();
+        const weekGoals = appData.weeklyGoals.filter(g => g.weekStart === weekStart);
+        const done = weekGoals.filter(g => g.done).length;
+        const total = weekGoals.length;
+        document.getElementById('dashGoalProgress').innerHTML = total ? `${Math.round((done/total)*100)}% (${done}/${total})` : 'লক্ষ্য নেই';
+        const todayJournal = appData.journal.find(j => j.date === getToday());
+        document.getElementById('dashMood').innerHTML = todayJournal ? todayJournal.mood : '😐';
+        const routine = appData.dailyRoutine || {};
+        const routineKeys = ['wake','fajr','gym','deepWork','freelance','dhuhr','law','asr','spice','maghrib','eveningWork','isha','planNext','sleep'];
+        const doneCount = routineKeys.filter(k => routine[k] === true).length;
+        document.getElementById('dashRoutine').innerHTML = `<div style="font-size:18px;font-weight:700;">${doneCount}/${routineKeys.length}</div><div style="font-size:12px;color:var(--text-muted);">টাস্ক সম্পন্ন</div>`;
+        const activeClients = appData.clients.filter(c => c.status === 'Active');
+        document.getElementById('dashClients').innerHTML = 
+            `<div style="display:flex;gap:16px;flex-wrap:wrap;"><div class="stat-box"><div class="label">সক্রিয়</div><div class="value green">${activeClients.length}</div></div>
+            <div class="stat-box"><div class="label">মোট</div><div class="value">${appData.clients.length}</div></div></div>`;
+    }
+
+    // 2. DAILY ROUTINE
+    function renderDailyRoutine() {
+        const container = document.getElementById('dailyTimeline');
+        const routine = appData.dailyRoutine || {};
+        const schedule = [
+            { key: 'wake', time: '০৫:০০', text: 'ঘুম থেকে উঠা & ফজরের ওযু' },
+            { key: 'fajr', time: '০৫:১৫', text: 'ফজর নামাজ & তাহাজ্জুদ' },
+            { key: 'gym', time: '০৫:৩০', text: 'জিম / স্পোর্টস (অ্যাথলেটিক)' },
+            { key: 'deepWork', time: '০৬:৩০', text: 'ডিপ ওয়ার্ক (ক্রিয়েটিভ এজেন্সি)' },
+            { key: 'freelance', time: '০৯:০০', text: 'ফ্রিল্যান্সিং / বিজনেস' },
+            { key: 'dhuhr', time: '১২:৩০', text: 'যোহরের নামাজ' },
+            { key: 'law', time: '০২:০০', text: 'আইন পড়া (LLB) + ইংরেজি স্পিকিং' },
+            { key: 'asr', time: '০৪:৩০', text: 'আসরের নামাজ' },
+            { key: 'spice', time: '০৫:০০', text: 'মসল্লা ব্র্যান্ড (নওগাঁ/প্যাকিং)' },
+            { key: 'maghrib', time: '০৬:৩০', text: 'মাগরিব + ডিনার + ফ্যামিলি' },
+            { key: 'eveningWork', time: '০৮:০০', text: 'সাপ্তাহিক থিম অনুযায়ী কাজ' },
+            { key: 'isha', time: '০৯:৩০', text: 'ইশার নামাজ' },
+            { key: 'planNext', time: '১০:০০', text: 'আগামীকালের প্ল্যান লিখুন' },
+            { key: 'sleep', time: '১১:০০', text: 'ঘুমাতে যান (ফোন দূরে)' }
+        ];
+        let html = ''; let count = 0;
+        schedule.forEach(s => {
+            const done = routine[s.key] === true;
+            if (done) count++;
+            html += `<div class="timeline-item">
+                <div class="timeline-time">${s.time}</div>
+                <div class="timeline-text">${s.text}</div>
+                <div class="timeline-check ${done?'done':''}" data-key="${s.key}"><i class="fas ${done?'fa-check-circle':'fa-circle'}"></i></div>
+            </div>`;
+        });
+        container.innerHTML = html;
+        document.getElementById('dailyProgress').textContent = `${Math.round((count/schedule.length)*100)}%`;
+        container.querySelectorAll('.timeline-check').forEach(el => {
+            el.addEventListener('click', () => {
+                const key = el.dataset.key;
+                appData.dailyRoutine[key] = !appData.dailyRoutine[key];
+                saveData(); renderDailyRoutine(); renderDashboard();
+            });
+        });
+    }
+
+    // 3. UPDATED WEEKLY THEMES (Quran, Law, English added)
+    function renderWeeklyThemes() {
+        const container = document.getElementById('weeklyThemesContainer');
+        const themes = [
+            { day: 'শনিবার', label: 'ব্যবসায়িক কৌশল', focus: '🌙 কুরআন ১ পৃষ্ঠা | 🗣️ ইংরেজি Shadowing ১৫মি | 📊 ক্লায়েন্ট প্ল্যান' },
+            { day: 'রবিবার', label: 'মসল্লা ব্র্যান্ড ডে', focus: '🌙 কুরআন তাফসির | ⚖️ রাতে ১টি আইন কেস পড়া | 🎬 ভিডিও শুট' },
+            { day: 'সোমবার', label: 'ডেলিভারি ডে', focus: '🌙 কুরআন | 📚 দুপুরে সংবিধান পড়া | ✍️ ইংরেজি রাইটিং ১টি প্যারাগ্রাফ' },
+            { day: 'মঙ্গলবার', label: 'আইন ও ভাষা ডে', focus: '🌙 কুরআন | 📖 গভীর আইন (২ ঘণ্টা) | 🎙️ স্পোকেন ইংলিশ (৩০মি)' },
+            { day: 'বুধবার', label: 'কন্টেন্ট ক্রিয়েশন', focus: '🌙 কুরআন | 🎧 ইংরেজি পডকাস্ট (২০মি) | 📝 আইন রিভিশন' },
+            { day: 'বৃহস্পতিবার', label: 'ক্লায়েন্ট/অ্যাডমিন', focus: '🌙 কুরআন মুখস্থ | 📧 ক্লায়েন্ট মিটিং | 🧠 ইংরেজি গ্রামার' },
+            { day: 'শুক্রবার', label: 'ইসলামিক রিফ্রেশ', focus: '🕌 লম্বা কুরআন তিলাওয়াত | 👨‍👩‍👦 পরিবার | 📰 হালকা ইংরেজি নিউজ' }
+        ];
+        container.innerHTML = themes.map(t => `
+            <div class="theme-card"><div class="day">${t.day}</div>
+            <div class="theme-label"><i class="fas fa-tag"></i> ${t.label}</div>
+            <div class="focus-text"><i class="fas fa-bullseye" style="color:var(--orange);"></i> ${t.focus}</div></div>
+        `).join('');
+    }
+
+    // 4. WEEKLY GOALS (New Section)
+    function renderWeeklyGoals() {
+        const container = document.getElementById('weeklyGoalList');
+        const weekStart = getWeekStart();
+        const goals = appData.weeklyGoals.filter(g => g.weekStart === weekStart);
+        if (!goals.length) { container.innerHTML = '<div class="empty-state">এই সপ্তাহে কোনো নির্দিষ্ট লক্ষ্য নেই</div>'; return; }
+        container.innerHTML = goals.map((g, idx) => {
+            const realIdx = appData.weeklyGoals.indexOf(g);
+            return `<div class="task-card ${g.done?'done':''}">
+                <span>${g.text}</span>
+                <div><button onclick="toggleWeekly(${realIdx})" style="background:none;border:none;color:var(--green);cursor:pointer;"><i class="fas ${g.done?'fa-undo':'fa-check'}"></i></button>
+                <button onclick="deleteWeekly(${realIdx})" style="background:none;border:none;color:var(--red);cursor:pointer;"><i class="fas fa-trash"></i></button></div>
+            </div>`;
+        }).join('');
+    }
+    window.toggleWeekly = (idx) => { appData.weeklyGoals[idx].done = !appData.weeklyGoals[idx].done; saveData(); renderWeeklyGoals(); renderDashboard(); };
+    window.deleteWeekly = (idx) => { appData.weeklyGoals.splice(idx,1); saveData(); renderWeeklyGoals(); renderDashboard(); };
+    document.getElementById('addWeeklyGoalBtn').addEventListener('click', () => {
+        const input = document.getElementById('weeklyGoalInput');
+        if (!input.value.trim()) return;
+        appData.weeklyGoals.push({ text: input.value.trim(), done: false, weekStart: getWeekStart() });
+        input.value = ''; saveData(); renderWeeklyGoals(); renderDashboard();
+    });
+
+    // 5. MONTHLY GOALS
+    function renderMonthlyGoals() {
+        const container = document.getElementById('monthlyGoalList');
+        if (!appData.monthlyGoals.length) { container.innerHTML = '<div class="empty-state">কোন মাসিক লক্ষ্য নেই</div>'; return; }
+        container.innerHTML = appData.monthlyGoals.map((g, idx) => `
+            <div class="task-card ${g.done?'done':''}">
+                <span><strong style="color:var(--orange);font-size:12px;">[${g.month}]</strong> ${g.text}</span>
+                <div><button onclick="toggleMonthly(${idx})" style="background:none;border:none;color:var(--green);cursor:pointer;"><i class="fas ${g.done?'fa-undo':'fa-check'}"></i></button>
+                <button onclick="deleteMonthly(${idx})" style="background:none;border:none;color:var(--red);cursor:pointer;"><i class="fas fa-trash"></i></button></div>
+            </div>
+        `).join('');
+    }
+    window.toggleMonthly = (idx) => { appData.monthlyGoals[idx].done = !appData.monthlyGoals[idx].done; saveData(); renderMonthlyGoals(); };
+    window.deleteMonthly = (idx) => { appData.monthlyGoals.splice(idx,1); saveData(); renderMonthlyGoals(); };
+    document.getElementById('addMonthlyGoalBtn').addEventListener('click', () => {
+        const input = document.getElementById('monthlyGoalInput');
+        const month = document.getElementById('monthlyGoalMonth').value;
+        if (!input.value.trim()) return;
+        appData.monthlyGoals.push({ text: input.value.trim(), month, done: false });
+        input.value = ''; saveData(); renderMonthlyGoals();
+    });
+
+    // 6. PROJECT TASKS
+    function renderTasks() {
+        const container = document.getElementById('projectTaskList');
+        if (!appData.tasks.length) { container.innerHTML = '<div class="empty-state">কোন টাস্ক নেই</div>'; return; }
+        const cats = ['Agency','Spice','University','Personal'];
+        let html = '';
+        cats.forEach(cat => {
+            const f = appData.tasks.filter(t => t.category === cat);
+            if (!f.length) return;
+            html += `<div style="margin-bottom:10px;"><strong style="color:var(--accent-light);">${cat}</strong>`;
+            f.forEach((t) => {
+                const idx = appData.tasks.indexOf(t);
+                html += `<div class="task-card ${t.done?'done':''}"><span>${t.text}</span>
+                    <div><button onclick="toggleTask(${idx})" style="background:none;border:none;color:var(--green);cursor:pointer;"><i class="fas ${t.done?'fa-undo':'fa-check'}"></i></button>
+                    <button onclick="deleteTask(${idx})" style="background:none;border:none;color:var(--red);cursor:pointer;"><i class="fas fa-trash"></i></button></div></div>`;
+            });
+            html += `</div>`;
+        });
+        container.innerHTML = html;
+    }
+    window.toggleTask = (idx) => { appData.tasks[idx].done = !appData.tasks[idx].done; saveData(); renderTasks(); renderDashboard(); };
+    window.deleteTask = (idx) => { appData.tasks.splice(idx,1); saveData(); renderTasks(); renderDashboard(); };
+    document.getElementById('addProjectTaskBtn').addEventListener('click', () => {
+        const input = document.getElementById('projectTaskInput');
+        const cat = document.getElementById('projectCategory').value;
+        if (!input.value.trim()) return;
+        appData.tasks.push({ text: input.value.trim(), category: cat, done: false, date: getToday() });
+        input.value = ''; saveData(); renderTasks(); renderDashboard();
+    });
+
+    // 7. CLIENTS
+    function renderClients() {
+        const container = document.getElementById('clientList');
+        if (!appData.clients.length) { container.innerHTML = '<div class="empty-state">কোন ক্লায়েন্ট নেই</div>'; return; }
+        container.innerHTML = appData.clients.slice().reverse().map((c, idx) => {
+            const realIdx = appData.clients.length - 1 - idx;
+            return `<div class="task-card" style="border-left-color:${c.status==='Active'?'var(--green)':'var(--text-muted)'};">
+                <div><strong>${c.name}</strong> <span style="font-size:13px;color:var(--text-secondary);">${c.project}</span></div>
+                <div><span style="font-size:11px;background:${c.status==='Active'?'rgba(52,211,153,0.2)':'rgba(255,255,255,0.1)'};padding:2px 10px;border-radius:20px;">${c.status}</span>
+                <button onclick="deleteClient(${realIdx})" style="background:none;border:none;color:var(--red);margin-left:8px;cursor:pointer;"><i class="fas fa-times"></i></button></div>
+            </div>`;
+        }).join('');
+    }
+    window.deleteClient = (idx) => { appData.clients.splice(idx,1); saveData(); renderClients(); renderDashboard(); };
+    document.getElementById('addClientBtn').addEventListener('click', () => {
+        const name = document.getElementById('clientName');
+        const project = document.getElementById('clientProject');
+        const status = document.getElementById('clientStatus').value;
+        if (!name.value.trim() || !project.value.trim()) return;
+        appData.clients.push({ name: name.value.trim(), project: project.value.trim(), status });
+        name.value = ''; project.value = ''; saveData(); renderClients(); renderDashboard();
+    });
+
+    // 8. SPICE
+    function renderSpice() {
+        document.getElementById('lastShoot').textContent = appData.spice.lastShoot || '--';
+        document.getElementById('packingStatus').textContent = appData.spice.packing || 'পেন্ডিং';
+        const ideasContainer = document.getElementById('spiceIdeaList');
+        if (!appData.spice.ideas || !appData.spice.ideas.length) {
+            ideasContainer.innerHTML = '<div class="empty-state">কোন আইডিয়া নেই</div>';
+        } else {
+            ideasContainer.innerHTML = appData.spice.ideas.map((idea, idx) => `
+                <div style="background:var(--bg-secondary);padding:8px 12px;border-radius:var(--radius-sm);margin-bottom:4px;display:flex;justify-content:space-between;">
+                    <span>📌 ${idea}</span>
+                    <button onclick="deleteSpiceIdea(${idx})" style="background:none;border:none;color:var(--red);cursor:pointer;"><i class="fas fa-times"></i></button>
+                </div>
+            `).join('');
+        }
+    }
+    window.deleteSpiceIdea = (idx) => { appData.spice.ideas.splice(idx,1); saveData(); renderSpice(); };
+    document.getElementById('addSpiceIdeaBtn').addEventListener('click', () => {
+        const input = document.getElementById('spiceIdeaInput');
+        if (!input.value.trim()) return;
+        appData.spice.ideas.push(input.value.trim());
+        input.value = ''; saveData(); renderSpice();
+    });
+    document.getElementById('updateSpiceBtn').addEventListener('click', () => {
+        const shoot = prompt('শেষ ভিডিও শুটের তারিখ লিখুন', appData.spice.lastShoot);
+        if (shoot !== null) appData.spice.lastShoot = shoot;
+        const pack = prompt('প্যাকিং স্ট্যাটাস আপডেট করুন (Done/Pending)', appData.spice.packing);
+        if (pack !== null) appData.spice.packing = pack;
+        saveData(); renderSpice();
+    });
+
+    // 9. HABITS
+    function renderHabits() {
+        const list = document.getElementById('habitList');
+        const map = { gym:'🏋️ Gym/Walk', english:'📚 English 20m', law:'⚖️ Law 30m', business:'💼 Business 1 Task', family:'👨‍👩‍👧‍👦 Family' };
+        list.innerHTML = Object.keys(map).map(key => {
+            const checked = appData.habits[key] || false;
+            return `<div class="habit-row"><span style="display:flex;align-items:center;gap:10px;font-size:14px;">${map[key]}</span>
+                <div class="habit-toggle ${checked?'active':''}" data-key="${key}"></div></div>`;
+        }).join('');
+        list.querySelectorAll('.habit-toggle').forEach(el => {
+            el.addEventListener('click', () => {
+                const key = el.dataset.key;
+                appData.habits[key] = !appData.habits[key];
+                saveData(); renderHabits(); renderDashboard();
+            });
+        });
+        const wakeToggle = document.getElementById('wakeToggle');
+        const isWake = appData.dailyRoutine?.wake || false;
+        wakeToggle.className = `habit-toggle ${isWake?'active':''}`;
+        wakeToggle.onclick = () => {
+            appData.dailyRoutine.wake = !appData.dailyRoutine.wake;
+            if (appData.dailyRoutine.wake) {
+                const today = getToday();
+                if (appData.wakeStreak.lastDate !== today) {
+                    if (appData.wakeStreak.lastDate === new Date(new Date().setDate(new Date().getDate()-1)).toISOString().split('T')[0]) {
+                        appData.wakeStreak.count += 1;
+                    } else {
+                        appData.wakeStreak.count = 1;
+                    }
+                    appData.wakeStreak.lastDate = today;
+                }
+            }
+            saveData(); renderHabits(); renderDashboard();
+        };
+        document.getElementById('wakeStreak').textContent = appData.wakeStreak?.count || 0;
+    }
+
+    // 10. JOURNAL
+    function renderJournal() {
+        const container = document.getElementById('journalList');
+        const entries = appData.journal.slice().reverse().slice(0, 7);
+        if (!entries.length) { container.innerHTML = '<div class="empty-state">কোন জার্নাল এন্ট্রি নেই</div>'; return; }
+        container.innerHTML = entries.map(j => `
+            <div style="background:var(--bg-secondary);padding:12px;border-radius:var(--radius-sm);margin-bottom:8px;border-left:3px solid var(--orange);">
+                <div style="display:flex;justify-content:space-between;"><strong>${j.date}</strong> <span style="font-size:22px;">${j.mood}</span></div>
+                <p style="color:var(--text-secondary);font-size:14px;margin-top:4px;">${j.text || '...'}</p>
+            </div>
+        `).join('');
+    }
+    document.getElementById('saveJournalBtn').addEventListener('click', () => {
+        const text = document.getElementById('journalText');
+        const activeMood = document.querySelector('.mood-selector span.active');
+        const mood = activeMood ? activeMood.dataset.mood : '😐';
+        if (!text.value.trim()) return;
+        const existing = appData.journal.findIndex(j => j.date === getToday());
+        if (existing > -1) appData.journal[existing] = { date: getToday(), mood, text: text.value.trim() };
+        else appData.journal.push({ date: getToday(), mood, text: text.value.trim() });
+        text.value = ''; saveData(); renderJournal(); renderDashboard();
+    });
+    document.querySelectorAll('.mood-selector span').forEach(el => {
+        el.addEventListener('click', () => {
+            document.querySelectorAll('.mood-selector span').forEach(s => s.classList.remove('active'));
+            el.classList.add('active');
+        });
+    });
+    function loadTodayJournal() {
+        const today = appData.journal.find(j => j.date === getToday());
+        if (today) {
+            document.getElementById('journalText').value = today.text;
+            document.querySelectorAll('.mood-selector span').forEach(s => {
+                s.classList.toggle('active', s.dataset.mood === today.mood);
+            });
+        }
+    }
+
+    // 11. FINANCE
+    function renderFinance() {
+        const summary = document.getElementById('financeSummary');
+        const history = document.getElementById('financeHistory');
+        const totalIncome = appData.finances.filter(f=>f.type==='income').reduce((a,b)=>a+Number(b.amount),0);
+        const totalExpense = appData.finances.filter(f=>f.type==='expense').reduce((a,b)=>a+Number(b.amount),0);
+        summary.innerHTML = `
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <div class="stat-box"><div class="label">আয়</div><div class="value green">${totalIncome} ৳</div></div>
+                <div class="stat-box"><div class="label">ব্যয়</div><div class="value red">${totalExpense} ৳</div></div>
+                <div class="stat-box"><div class="label">সঞ্চয়</div><div class="value" style="color:var(--accent)">${totalIncome-totalExpense} ৳</div></div>
+            </div>
+        `;
+        if (!appData.finances.length) { history.innerHTML = '<div class="empty-state">কোন লেনদেন নেই</div>'; return; }
+        history.innerHTML = appData.finances.slice().reverse().slice(0,10).map(f =>
+            `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-glass);font-size:14px;">
+                <span>${f.desc}</span>
+                <span style="color:${f.type==='income'?'var(--green)':'var(--red)'}">${f.type==='income'?'+':'-'} ${f.amount} ৳</span>
+                <span style="font-size:11px;color:var(--text-muted)">${f.category}</span>
+            </div>`
+        ).join('');
+    }
+    document.getElementById('addFinanceBtn').addEventListener('click', () => {
+        const desc = document.getElementById('financeDesc');
+        const amount = document.getElementById('financeAmount');
+        const type = document.getElementById('financeType').value;
+        const cat = document.getElementById('financeCategory').value;
+        if (!desc.value.trim() || !amount.value) return;
+        appData.finances.push({ desc: desc.value.trim(), amount: parseFloat(amount.value), type, category: cat, date: getToday() });
+        desc.value = ''; amount.value = ''; saveData(); renderFinance(); renderDashboard();
+    });
+
+    // 12. ALARMS (Functional)
+    function renderAlarms() {
+        const container = document.getElementById('alarmList');
+        if (!appData.alarms.length) { container.innerHTML = '<div class="empty-state">কোন অ্যালার্ম সেট করা নেই</div>'; return; }
+        container.innerHTML = appData.alarms.map((a, idx) => `
+            <div class="alarm-item">
+                <span><strong>${a.time}</strong> - ${a.label} ${a.active ? '🔔' : '🔕'}</span>
+                <div>
+                    <button onclick="toggleAlarm(${idx})" style="background:none;border:none;color:${a.active?'var(--green)':'var(--red)'};cursor:pointer;margin-right:8px;"><i class="fas ${a.active?'fa-pause':'fa-play'}"></i></button>
+                    <button onclick="deleteAlarm(${idx})" style="background:none;border:none;color:var(--red);cursor:pointer;"><i class="fas fa-trash"></i></button>
+                </div>
+            </div>
+        `).join('');
+    }
+    window.toggleAlarm = (idx) => { appData.alarms[idx].active = !appData.alarms[idx].active; saveData(); renderAlarms(); };
+    window.deleteAlarm = (idx) => { appData.alarms.splice(idx,1); saveData(); renderAlarms(); };
+
+    document.getElementById('addAlarmBtn').addEventListener('click', () => {
+        const time = document.getElementById('alarmTime').value;
+        const label = document.getElementById('alarmLabel').value.trim() || 'রিমাইন্ডার';
+        if (!time) return;
+        appData.alarms.push({ time, label, active: true });
+        saveData(); renderAlarms();
+        document.getElementById('alarmLabel').value = '';
+    });
+
+    // Alarm System Core
+    function playBeep() {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.frequency.value = 880;
+            oscillator.type = 'sine';
+            gainNode.gain.value = 0.3;
+            oscillator.start();
+            setTimeout(() => { oscillator.stop(); }, 500);
+            setTimeout(() => {
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.connect(gain2); gain2.connect(audioCtx.destination);
+                osc2.frequency.value = 1100; osc2.type = 'sine'; gain2.gain.value = 0.3;
+                osc2.start(); setTimeout(() => { osc2.stop(); }, 400);
+            }, 600);
+        } catch(e) { console.log("Audio error", e); }
+    }
+
+    function checkAlarms() {
+        const now = new Date();
+        const currentTime = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+        appData.alarms.forEach(alarm => {
+            if (alarm.active && alarm.time === currentTime) {
+                const notifiedKey = `notified_${alarm.time}_${now.getDate()}_${now.getMonth()}`;
+                if (!localStorage.getItem(notifiedKey)) {
+                    // Notification
+                    if (Notification.permission === 'granted') {
+                        new Notification('🔔 LifeOS অ্যালার্ম!', { body: alarm.label, icon: '🔔' });
+                    }
+                    playBeep();
+                    localStorage.setItem(notifiedKey, 'true');
+                    // Clear after 1 minute to allow next day
+                    setTimeout(() => localStorage.removeItem(notifiedKey), 60000);
+                }
+            }
+        });
+    }
+
+    function startAlarmSystem() {
+        if (Notification.permission !== 'granted') {
+            Notification.requestPermission().then(perm => {
+                if (perm === 'granted') console.log('Notification granted');
+            });
+        }
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (alarmInterval) clearInterval(alarmInterval);
+        alarmInterval = setInterval(checkAlarms, 15000); // Check every 15 seconds
+        checkAlarms(); // immediate check
+        alert('✅ অ্যালার্ম সিস্টেম চালু হয়েছে! (পেজ খোলা থাকলে কাজ করবে)');
+    }
+
+    document.getElementById('enableAlarmBtn').addEventListener('click', startAlarmSystem);
+
+    // --- INIT ---
+    document.getElementById('currentDate').textContent = new Date().toLocaleDateString('bn-BD', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    loadData();
+    renderAll();
+    loadTodayJournal();
+    document.querySelector('.nav-item.active')?.click();
+    // Start alarm system automatically if permissions granted (optional)
+    if (Notification.permission === 'granted') {
+        // startAlarmSystem(); // Uncomment if you want auto-start
+    }
+</script>
+</body>
+</html>
